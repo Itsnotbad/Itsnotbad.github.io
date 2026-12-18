@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Поймай котика!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: clamp(14px, 4vw, 28px);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      /* Стартовый розовый фон */
+      background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+      color: #222;
+      transition: background 0.6s ease;
+    }
+
+    /* Фото с полупрозрачным розовым оттенком сверху после нажатия на котика */
+    body.photo-bg {
+      background:
+        linear-gradient(135deg, rgba(255, 182, 193, 0.35), rgba(255, 105, 135, 0.35)),
+        url("https://sun9-82.vkuserphoto.ru/impg/DNDn9oA0JZqBlcrqPDLu_7hSR4BJq8JWCeoouQ/gdDSP9ZtA6I.jpg?size=1280x720&quality=95&sign=e7a9e9685941822163cc4ee46899d06f&type=video_thumb") center / cover no-repeat;
+    }
+
+    /* Стартовый экран */
+    .intro {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.92);
+      padding: clamp(20px, 5vw, 30px);
+      border-radius: clamp(18px, 4vw, 24px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
+    }
+
+    .intro h2 {
+      font-size: clamp(20px, 5.5vw, 25px);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .hint {
+      font-size: clamp(14px, 4vw, 16px);
+      color: #4a4a4a;
+      margin-bottom: 18px;
+      min-height: 24px;
+    }
+
+    .btn-slot {
+      min-height: 54px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Убегающая кнопка */
+    #runBtn {
+      padding: clamp(14px, 3.8vw, 16px) clamp(22px, 6vw, 28px);
+      font-size: clamp(16px, 4.3vw, 18px);
+      font-weight: 700;
+      border: none;
+      border-radius: 999px;
+      background: #ff4b6e;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 75, 110, 0.35);
+      transition: left 0.22s ease, top 0.22s ease, transform 0.15s ease;
+      z-index: 999;
+      user-select: none;
+      touch-action: manipulation;
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+    }
+
+    #runBtn:active {
+      transform: scale(0.95);
+    }
+
+    /* Карточка поздравления */
+    .card {
+      display: none;
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: clamp(20px, 4.5vw, 24px);
+      padding: clamp(22px, 5.5vw, 30px) clamp(18px, 5vw, 26px);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      animation: pop 0.5s ease-out both;
+    }
+
+    .card.show {
+      display: block;
+    }
+
+    .card h1 {
+      font-size: clamp(24px, 6.5vw, 32px);
+      line-height: 1.2;
+      margin-bottom: 12px;
+      color: #ff4b6e;
+    }
+
+    .card p {
+      font-size: clamp(15px, 4.2vw, 17px);
+      line-height: 1.55;
+      color: #444;
+      margin-bottom: 20px;
+    }
+
+    .downloads {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .download-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #ff4b6e;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: clamp(14px, 3.8vw, 15px);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .download-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .music-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 999px;
+      background: #ffe6ec;
+      color: #ff4b6e;
+      font-weight: 600;
+      font-size: clamp(14px, 3.8vw, 15px);
+      cursor: pointer;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Экран с убегающей кнопкой -->
+  <div class="intro" id="intro">
+    <h2>Поймай котика, чтобы открыть подарок 🐱</h2>
+    <p class="hint" id="hint">Жми на кнопку!</p>
+    <div class="btn-slot">
+      <button id="runBtn">🐱 Нажми на меня!</button>
+    </div>
+  </div>
+
+  <!-- Финальная открытка -->
+  <main class="card" id="card">
+    <h1>С днём рождения! 🎉</h1>
+    <p>
+      ЧИНАЗЕС!!! ПОЗДРАВЛЯЮ С ДНЕМ РОЖДЕНИЯ, ПОДРУГА!!! ЭТО ТЕБЕ
+    </p>
+
+    <div class="downloads">
+      <a class="download-btn" href="gift1.pdf" download="Подарок_1.pdf">📄 Скачать подарок №1 (PDF)</a>
+      <a class="download-btn" href="gift2.pdf" download="Подарок_2.pdf">📄 Скачать подарок №2 (PDF)</a>
+    </div>
+
+    <button class="music-btn" id="toggleMusic">⏸ Пауза / Включить музыку</button>
+  </main>
+
+  <audio id="bgMusic" src="VILLIAN.mp3" loop></audio>
+
+  <script>
+    const runBtn = document.getElementById('runBtn');
+    const hint = document.getElementById('hint');
+    const intro = document.getElementById('intro');
+    const card = document.getElementById('card');
+    const bgMusic = document.getElementById('bgMusic');
+    const toggleMusic = document.getElementById('toggleMusic');
+
+    let dodges = 0;
+    const maxDodges = 5;
+
+    const phrases = [
+      'Мяу! Не так быстро 🐾',
+      'Ой, промах! Попробуй ещё 😸',
+      'Почти поймала!',
+      'Ещё разочек... 🐈',
+      'Ладно, сдаюсь, нажимай! ❤️'
+    ];
+
+    function getBounds() {
+      const padding = 16;
+      const viewW = document.documentElement.clientWidth;
+      const viewH = document.documentElement.clientHeight;
+      const btnW = runBtn.offsetWidth;
+      const btnH = runBtn.offsetHeight;
+
+      return {
+        minX: padding,
+        minY: padding,
+        maxX: Math.max(padding, viewW - btnW - padding),
+        maxY: Math.max(padding, viewH - btnH - padding)
+      };
+    }
+
+    function clampButtonToViewport() {
+      if (runBtn.style.position !== 'fixed') return;
+      const { minX, minY, maxX, maxY } = getBounds();
+
+      const currentX = parseFloat(runBtn.style.left) || minX;
+      const currentY = parseFloat(runBtn.style.top) || minY;
+
+      runBtn.style.left = Math.min(Math.max(minX, currentX), maxX) + 'px';
+      runBtn.style.top = Math.min(Math.max(minY, currentY), maxY) + 'px';
+    }
+
+    function moveButton(e) {
+      if (dodges >= maxDodges) return;
+      if (e) e.preventDefault();
+
+      if (runBtn.parentElement !== document.body) {
+        document.body.appendChild(runBtn);
+      }
+
+      dodges++;
+      hint.textContent = phrases[dodges - 1] || '';
+
+      runBtn.style.position = 'fixed';
+      runBtn.style.margin = '0';
+
+      const { minX, minY, maxX, maxY } = getBounds();
+      const randomX = Math.floor(minX + Math.random() * (maxX - minX));
+      const randomY = Math.floor(minY + Math.random() * (maxY - minY));
+
+      runBtn.style.left = randomX + 'px';
+      runBtn.style.top = randomY + 'px';
+    }
+
+    runBtn.addEventListener('mouseover', moveButton);
+    runBtn.addEventListener('touchstart', moveButton, { passive: false });
+    window.addEventListener('resize', clampButtonToViewport);
+
+    runBtn.addEventListener('click', () => {
+      runBtn.remove();
+      intro.style.display = 'none';
+      document.body.classList.add('photo-bg');
+      card.classList.add('show');
+      bgMusic.play().catch(() => {});
+    });
+
+    toggleMusic.addEventListener('click', () => {
+      if (bgMusic.paused) {
+        bgMusic.play();
+      } else {
+        bgMusic.pause();
+      }
+    });
+  </script>
+</body>
+</html>
